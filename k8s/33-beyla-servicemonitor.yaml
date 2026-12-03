@@ -1,0 +1,47 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: beyla-metrics
+  namespace: beyla
+  labels:
+    app: beyla
+spec:
+  # Headless : Prometheus scrape chaque pod Beyla individuellement.
+  clusterIP: None
+  selector:
+    app: beyla
+  ports:
+    - name: metrics
+      port: 9090
+      targetPort: metrics
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: beyla
+  namespace: beyla
+  labels:
+    release: monitoring
+    app.kubernetes.io/name: beyla
+spec:
+  namespaceSelector:
+    matchNames:
+      - beyla
+  selector:
+    matchLabels:
+      app: beyla
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: 15s
+      scrapeTimeout: 10s
+      # Conserve les labels d'instance calcules par Beyla.
+      honorLabels: true
+      metricRelabelings:
+        # Le sujet utilise namespace="perf-lab" : on expose le namespace
+        # applicatif (k8s_namespace_name) sous ce nom.
+        - sourceLabels: [k8s_namespace_name]
+          regex: "perf-lab"
+          targetLabel: namespace
+          replacement: "perf-lab"
+          action: replace

@@ -1,0 +1,10 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - 00-namespace.yaml
+  - 10-pricing-engine.yaml
+  - 20-order-api.yaml
+  - 30-beyla-rbac.yaml
+  - 31-beyla-config.yaml
+  - 32-beyla-daemonset.yaml
+  - 33-beyla-servicemonitor.yaml

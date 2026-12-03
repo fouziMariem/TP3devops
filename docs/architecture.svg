@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="650" viewBox="0 0 1100 650" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#5f6368"/>
+    </marker>
+    <marker id="arrow-blue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#1a73e8"/>
+    </marker>
+    <marker id="arrow-orange" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#e8710a"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1100" height="650" fill="#fbfbfd"/>
+
+  <!-- Client k6 -->
+  <rect x="70" y="18" width="320" height="58" rx="8" fill="#f1f3f4" stroke="#5f6368" stroke-width="1.5"/>
+  <text x="230" y="42" text-anchor="middle" font-size="15" font-weight="600" fill="#202124">Client k6</text>
+  <text x="230" y="61" text-anchor="middle" font-size="12.5" fill="#5f6368">50 RPS constant / rampe 10 → 150 RPS</text>
+
+  <line x1="230" y1="76" x2="230" y2="112" stroke="#5f6368" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="242" y="100" font-size="12" fill="#5f6368">POST /order</text>
+
+  <!-- Namespace perf-lab -->
+  <rect x="40" y="115" width="1020" height="205" rx="10" fill="#ffffff" stroke="#dadce0" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="58" y="138" font-size="13" font-weight="600" fill="#5f6368">namespace perf-lab</text>
+
+  <!-- Service A -->
+  <rect x="70" y="150" width="330" height="128" rx="8" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.8"/>
+  <text x="235" y="176" text-anchor="middle" font-size="16" font-weight="700" fill="#174ea6">order-api (A)</text>
+  <text x="235" y="198" text-anchor="middle" font-size="12.5" fill="#174ea6">POST /order — port 8000</text>
+  <text x="235" y="218" text-anchor="middle" font-size="12.5" fill="#174ea6">FastAPI + httpx, aucun SDK</text>
+  <text x="235" y="242" text-anchor="middle" font-size="11.5" fill="#5f6368">validation + consolidation locales</text>
+  <text x="235" y="260" text-anchor="middle" font-size="11.5" fill="#5f6368">Service ClusterIP</text>
+
+  <!-- Service B -->
+  <rect x="600" y="150" width="330" height="128" rx="8" fill="#e6f4ea" stroke="#188038" stroke-width="1.8"/>
+  <text x="765" y="176" text-anchor="middle" font-size="16" font-weight="700" fill="#0d652d">pricing-engine (B)</text>
+  <text x="765" y="198" text-anchor="middle" font-size="12.5" fill="#0d652d">GET /price — port 8000</text>
+  <text x="765" y="218" text-anchor="middle" font-size="12.5" fill="#0d652d">FastAPI, aucun SDK</text>
+  <text x="765" y="242" text-anchor="middle" font-size="11.5" fill="#5f6368">latence / queue lente / 500 / CPU</text>
+  <text x="765" y="260" text-anchor="middle" font-size="11.5" fill="#5f6368">Service ClusterIP</text>
+
+  <!-- Appel A -> B -->
+  <line x1="400" y1="214" x2="596" y2="214" stroke="#1a73e8" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <text x="498" y="204" text-anchor="middle" font-size="12" font-weight="600" fill="#1a73e8">GET /price</text>
+  <text x="498" y="232" text-anchor="middle" font-size="11" fill="#5f6368">HTTP keep-alive</text>
+  <text x="498" y="247" text-anchor="middle" font-size="11" fill="#5f6368">→ métrique client</text>
+
+  <!-- Kernel band -->
+  <rect x="40" y="350" width="1020" height="130" rx="10" fill="#fff4e5" stroke="#e8710a" stroke-width="1.8"/>
+  <text x="60" y="374" font-size="14" font-weight="700" fill="#b45309">NOYAU LINUX 6.18 (WSL2) — BTF activé</text>
+  <text x="60" y="398" font-size="12.5" fill="#7c2d12">Sondes eBPF : uprobes Python 3.12 / OpenSSL (HTTP) + kprobes TCP/socket (réseau, erreurs)</text>
+  <text x="60" y="420" font-size="12.5" fill="#7c2d12">http_server_request_duration_seconds&#160;&#160;•&#160;&#160;http_client_request_duration_seconds</text>
+  <text x="60" y="442" font-size="12.5" fill="#7c2d12">http_response_status_code&#160;&#160;•&#160;&#160;error_type&#160;&#160;•&#160;&#160;k8s_namespace_name / pod / service_name</text>
+  <text x="60" y="464" font-size="11.5" font-style="italic" fill="#9a3412">Aucune ligne de code d'observabilité dans les services : capture transparente au niveau noyau.</text>
+
+  <!-- A/B -> kernel -->
+  <line x1="235" y1="278" x2="235" y2="346" stroke="#1a73e8" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow-blue)"/>
+  <line x1="765" y1="278" x2="765" y2="346" stroke="#188038" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  <text x="247" y="316" font-size="11" fill="#5f6368">uprobes / kprobes</text>
+  <text x="777" y="316" font-size="11" fill="#5f6368">uprobes / kprobes</text>
+
+  <!-- Beyla -->
+  <rect x="55" y="535" width="300" height="70" rx="8" fill="#f3e8fd" stroke="#9334e6" stroke-width="1.8"/>
+  <text x="205" y="561" text-anchor="middle" font-size="14" font-weight="700" fill="#6b21a8">Beyla / OBI (DaemonSet)</text>
+  <text x="205" y="580" text-anchor="middle" font-size="11.5" fill="#6b21a8">hostPID + capacités BPF</text>
+  <text x="205" y="596" text-anchor="middle" font-size="11.5" fill="#6b21a8">/metrics :9090 (format Prometheus)</text>
+
+  <!-- Prometheus -->
+  <rect x="400" y="535" width="300" height="70" rx="8" fill="#fff0e0" stroke="#d56e0c" stroke-width="1.8"/>
+  <text x="550" y="561" text-anchor="middle" font-size="14" font-weight="700" fill="#9a3412">Prometheus</text>
+  <text x="550" y="580" text-anchor="middle" font-size="11.5" fill="#9a3412">ServiceMonitor (scrape 15 s)</text>
+  <text x="550" y="596" text-anchor="middle" font-size="11.5" fill="#9a3412">rétention 2 h</text>
+
+  <!-- Grafana -->
+  <rect x="745" y="535" width="300" height="70" rx="8" fill="#e0f7fa" stroke="#00838f" stroke-width="1.8"/>
+  <text x="895" y="561" text-anchor="middle" font-size="14" font-weight="700" fill="#006064">Grafana</text>
+  <text x="895" y="580" text-anchor="middle" font-size="11.5" fill="#006064">dashboard RED &amp; eBPF</text>
+  <text x="895" y="596" text-anchor="middle" font-size="11.5" fill="#006064">T_interne, percentiles, Little</text>
+
+  <!-- kernel -> Beyla -->
+  <line x1="205" y1="480" x2="205" y2="531" stroke="#e8710a" stroke-width="1.8" marker-end="url(#arrow-orange)"/>
+  <text x="217" y="512" font-size="11" fill="#9a3412">métriques OTel</text>
+
+  <!-- Beyla -> Prometheus -> Grafana -->
+  <line x1="355" y1="570" x2="396" y2="570" stroke="#5f6368" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="700" y1="570" x2="741" y2="570" stroke="#5f6368" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Legend -->
+  <text x="40" y="630" font-size="11.5" fill="#5f6368">Flux : k6 → A → B pour le trafic ; le noyau expose les métriques RED à Beyla, scrapées par Prometheus puis visualisées dans Grafana.</text>
+</svg>

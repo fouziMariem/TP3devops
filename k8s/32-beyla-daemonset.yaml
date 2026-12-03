@@ -1,0 +1,89 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: beyla
+  namespace: beyla
+  labels:
+    app: beyla
+    app.kubernetes.io/name: beyla
+spec:
+  selector:
+    matchLabels:
+      app: beyla
+  updateStrategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: beyla
+        app.kubernetes.io/name: beyla
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9090"
+    spec:
+      serviceAccountName: beyla
+      hostPID: true
+      # Necessaire pour voir les processus des conteneurs du noeud.
+      dnsPolicy: ClusterFirstWithHostNet
+      tolerations:
+        - effect: NoSchedule
+          operator: Exists
+        - effect: NoExecute
+          operator: Exists
+      containers:
+        - name: beyla
+          image: grafana/beyla:3.46.0
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            runAsUser: 0
+            runAsGroup: 0
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: true
+            capabilities:
+              add:
+                - BPF
+                - SYS_PTRACE
+                - SYS_ADMIN
+                - NET_RAW
+                - NET_ADMIN
+                - CHECKPOINT_RESTORE
+                - DAC_READ_SEARCH
+                - PERFMON
+              drop:
+                - ALL
+          env:
+            - name: BEYLA_CONFIG_PATH
+              value: /config/beyla-config.yml
+            - name: BEYLA_LOG_LEVEL
+              value: INFO
+            - name: BEYLA_ENFORCE_SYS_CAPS
+              value: "false"
+          ports:
+            - name: metrics
+              containerPort: 9090
+              protocol: TCP
+          readinessProbe:
+            tcpSocket:
+              port: 9090
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 6
+          volumeMounts:
+            - name: beyla-config
+              mountPath: /config
+              readOnly: true
+            - name: bpffs
+              mountPath: /sys/fs/bpf
+              mountPropagation: HostToContainer
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: beyla-config
+          configMap:
+            name: beyla-config
+        - name: bpffs
+          hostPath:
+            path: /sys/fs/bpf
+            type: DirectoryOrCreate
+        - name: tmp
+          emptyDir: {}

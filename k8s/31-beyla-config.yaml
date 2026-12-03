@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: beyla-config
+  namespace: beyla
+data:
+  beyla-config.yml: |
+    # Metriques RED + metriques process (CPU) au format Prometheus.
+    metrics:
+      features:
+        - application
+        - application_process
+
+    prometheus_export:
+      port: 9090
+      path: /metrics
+
+    # Selection des seuls processus du namespace applicatif.
+    discovery:
+      instrument:
+        - k8s_namespace: perf-lab

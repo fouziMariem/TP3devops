@@ -1,0 +1,195 @@
+{
+  "scenario": "nominal",
+  "timestamp": "2026-12-03T09:45:02Z",
+  "window": "1m",
+  "queries": {
+    "rps_order_api": {
+      "expr": "sum(rate(http_server_request_duration_seconds_count{namespace=\"perf-lab\",service_name=\"order-api\"}[1m]))",
+      "result": [
+        {
+          "metric": {},
+          "value": [
+            1796291102.537,
+            "49.9988889135797"
+          ]
+        }
+      ]
+    },
+    "rps_pricing_engine": {
+      "expr": "sum(rate(http_server_request_duration_seconds_count{namespace=\"perf-lab\",service_name=\"pricing-engine\"}[1m]))",
+      "result": [
+        {
+          "metric": {},
+          "value": [
+            1796291102.549,
+            "49.998888913579705"
+          ]
+        }
+      ]
+    },
+    "rps_client_a_to_b": {
+      "expr": "sum(rate(http_client_request_duration_seconds_count{namespace=\"perf-lab\",service_name=\"order-api\"}[1m]))",
+      "result": [
+        {
+          "metric": {},
+          "value": [
+            1796291102.576,
+            "50.021110641985736"
+          ]
+        }
+      ]
+    },
+    "error_ratio_pct_order_api": {
+      "expr": "100 * sum(rate(http_server_request_duration_seconds_count{namespace=\"perf-lab\",service_name=\"order-api\",http_response_status_code=~\"5..\"}[1m])) / clamp_min(sum(rate(http_server_request_duration_seconds_count{namespace=\"perf-lab\",service_name=\"order-api\"}[1m])), 1e-9)",
+      "result": []
+    },
+    "error_ratio_pct_pricing_engine": {
+      "expr": "100 * sum(rate(http_server_request_duration_seconds_count{namespace=\"perf-lab\",service_name=\"pricing-engine\",http_response_status_code=~\"5..\"}[1m])) / clamp_min(sum(rate(http_server_request_duration_seconds_count{namespace=\"perf-lab\",service_name=\"pricing-engine\"}[1m])), 1e-9)",
+      "result": []
+    },
+    "avg_ms_order_api": {
+      "expr": "1000 * sum(rate(http_server_request_duration_seconds_sum{namespace=\"perf-lab\",service_name=\"order-api\"}[1m])) / clamp_min(sum(rate(http_server_request_duration_seconds_count{namespace=\"perf-lab\",service_name=\"order-api\"}[1m])), 1e-9)",
+      "result": [
+        {
+          "metric": {},
+          "value": [
+            1796291102.614,
+            "24.0666802408889"
+          ]
+        }
+      ]
+    },
+    "p50_ms_order_api": {
+      "expr": "1000 * histogram_quantile(0.50, sum by (le) (rate(http_server_request_duration_seconds_bucket{namespace=\"perf-lab\",service_name=\"order-api\"}[1m])))",
+      "result": [
+        {
+          "metric": {},
+          "value": [
+            1796291102.625,
+            "20.687143761874605"
+          ]
+        }
+      ]
+    },
+    "p95_ms_order_api": {
+      "expr": "1000 * histogram_quantile(0.95, sum by (le) (rate(http_server_request_duration_seconds_bucket{namespace=\"perf-lab\",service_name=\"order-api\"}[1m])))",
+      "result": [
+        {
+          "metric": {},
+          "value": [
+            1796291102.636,
+            "45.83955223880598"
+          ]
+        }
+      ]
+    },
+    "p99_ms_order_api": {
+      "expr": "1000 * histogram_quantile(0.99, sum by (le) (rate(http_server_request_duration_seconds_bucket{namespace=\"perf-lab\",service_name=\"order-api\"}[1m])))",
+      "result": [
+        {
+          "metric": {},
+          "value": [
+            1796291102.662,
+            "49.19776119402985"
+          ]
+        }
+      ]
+    },
+    "avg_ms_pricing_engine": {
+      "expr": "1000 * sum(rate(http_server_request_duration_seconds_sum{namespace=\"perf-lab\",service_name=\"pricing-engine\"}[1m])) / clamp_min(sum(rate(http_server_request_duration_seconds_count{namespace=\"perf-lab\",service_name=\"pricing-engine\"}[1m])), 1e-9)",
+      "result": [
+        {
+          "metric": {},
+          "value": [
+            1796291102.674,
+            "16.6401006097778"
+          ]
+        }
+      ]
+    },
+    "p99_ms_pricing_engine": {
+      "expr": "1000 * histogram_quantile(0.99, sum by (le) (rate(http_server_request_duration_seconds_bucket{namespace=\"perf-lab\",service_name=\"pricing-engine\"}[1m])))",
+      "result": [
+        {
+          "metric": {},
+          "value": [
+            1796291102.687,
+            "24.85"
+          ]
+        }
+      ]
+    },
+    "t_server_ms_order_api": {
+      "expr": "1000 * sum(rate(http_server_request_duration_seconds_sum{namespace=\"perf-lab\",service_name=\"order-api\"}[1m])) / clamp_min(sum(rate(http_server_request_duration_seconds_count{namespace=\"perf-lab\",service_name=\"order-api\"}[1m])), 1e-9)",
+      "result": [
+        {
+          "metric": {},
+          "value": [
+            1796291102.7,
+            "24.0666802408889"
+          ]
+        }
+      ]
+    },
+    "t_client_ms_a_to_b": {
+      "expr": "1000 * sum(rate(http_client_request_duration_seconds_sum{namespace=\"perf-lab\",service_name=\"order-api\"}[1m])) / clamp_min(sum(rate(http_client_request_duration_seconds_count{namespace=\"perf-lab\",service_name=\"order-api\"}[1m])), 1e-9)",
+      "result": [
+        {
+          "metric": {},
+          "value": [
+            1796291102.713,
+            "17.760868714793414"
+          ]
+        }
+      ]
+    },
+    "t_internal_ms_order_api": {
+      "expr": "1000 * ((sum(rate(http_server_request_duration_seconds_sum{namespace=\"perf-lab\",service_name=\"order-api\"}[1m])) / clamp_min(sum(rate(http_server_request_duration_seconds_count{namespace=\"perf-lab\",service_name=\"order-api\"}[1m])), 1e-9)) - (sum(rate(http_client_request_duration_seconds_sum{namespace=\"perf-lab\",service_name=\"order-api\"}[1m])) / clamp_min(sum(rate(http_client_request_duration_seconds_count{namespace=\"perf-lab\",service_name=\"order-api\"}[1m])), 1e-9)))",
+      "result": [
+        {
+          "metric": {},
+          "value": [
+            1796291102.729,
+            "6.305811526095488"
+          ]
+        }
+      ]
+    },
+    "cpu_cores_pricing_engine": {
+      "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"perf-lab\",pod=~\"pricing-engine-.*\",container=\"pricing-engine\"}[1m]))",
+      "result": [
+        {
+          "metric": {},
+          "value": [
+            1796291102.742,
+            "0.05824815555555554"
+          ]
+        }
+      ]
+    },
+    "cpu_throttle_pct_pricing_engine": {
+      "expr": "100 * sum(rate(container_cpu_cfs_throttled_periods_total{namespace=\"perf-lab\",pod=~\"pricing-engine-.*\"}[1m])) / clamp_min(sum(rate(container_cpu_cfs_periods_total{namespace=\"perf-lab\",pod=~\"pricing-engine-.*\"}[1m])), 1e-9)",
+      "result": [
+        {
+          "metric": {},
+          "value": [
+            1796291102.755,
+            "0"
+          ]
+        }
+      ]
+    },
+    "little_concurrency_pricing_engine": {
+      "expr": "sum(rate(http_server_request_duration_seconds_count{namespace=\"perf-lab\",service_name=\"pricing-engine\"}[1m])) * (sum(rate(http_server_request_duration_seconds_sum{namespace=\"perf-lab\",service_name=\"pricing-engine\"}[1m])) / clamp_min(sum(rate(http_server_request_duration_seconds_count{namespace=\"perf-lab\",service_name=\"pricing-engine\"}[1m])), 1e-9))",
+      "result": [
+        {
+          "metric": {},
+          "value": [
+            1796291102.767,
+            "0.8319865418990701"
+          ]
+        }
+      ]
+    }
+  }
+}
