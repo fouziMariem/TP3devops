@@ -117,6 +117,20 @@ kubectl -n perf-lab rollout status deploy/pricing-engine
 kubectl -n beyla rollout status ds/beyla
 ```
 
+Accès local sous Windows (trois processus `kubectl` séparés) :
+
+```powershell
+Start-Process kubectl -ArgumentList '-n','perf-lab','port-forward','svc/order-api','8080:8000'
+Start-Process kubectl -ArgumentList '-n','monitoring','port-forward','svc/monitoring-grafana','3000:80'
+Start-Process kubectl -ArgumentList '-n','monitoring','port-forward','svc/monitoring-kube-prometheus-prometheus','9090:9090'
+```
+
+- API : `http://localhost:8080/order`
+- Grafana : `http://localhost:3000` — `admin` / `admin` (dashboard UID `perf-lab-red-ebpf`)
+- Prometheus : `http://localhost:9090`
+- Métriques brutes Beyla : `kubectl -n beyla port-forward ds/beyla 19090:9090` puis `http://localhost:19090/metrics`
+
+
 ## 5. Scénarios d'expérimentation
 
 Chaque scénario reconfigure `pricing-engine` puis attend le redéploiement et la
