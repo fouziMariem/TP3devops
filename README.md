@@ -208,3 +208,53 @@ d'analyse (p50/p99, loi de Little) dans
 Le dashboard est provisionné sous l'UID `perf-lab-red-ebpf` (dossier
 *Dashboards > TP3*), avec la variable `datasource` pour rester portable.
 
+## 10. Démonstration express (Windows / PowerShell, 6 à 8 min)
+
+Le helper `scripts/demo.ps1` enchaîne les commandes et rejoue les régimes avec
+des tirs k6 courts (40 s au lieu de 3 min, même profil de charge).
+
+| Acte | Commande | Durée | À montrer |
+|---|---|---:|---|
+| 0. Contrôle | `.\scripts\demo.ps1 check` | 10 s | 3 pods `Running`, cible Beyla `up=1`, dashboard 14 panneaux |
+| 1. Accès | `.\scripts\demo.ps1 forward` | 10 s | API 8080, Grafana 3000, Prometheus 9090 |
+| 2. Nominal | `.\scripts\demo.ps1 scenario nominal` | 40 s | B repart à 15 ms, 0 % d'erreur |
+| 3. Charge | `.\scripts\demo.ps1 run` | 45 s | 50 RPS, p50 ≈ 30 ms, 0 % d'échec |
+| 4. Erreurs | `.\scripts\demo.ps1 scenario errors` puis `run` | 1 min 15 | `5xx` à ≈ 10 % sur A et B |
+| 5. Saturation | `.\scripts\demo.ps1 scenario cpu` puis `ramp` | 2 min | débit plafonné, p99 qui explose, throttling ≈ 85-90 %, `L` qui croît |
+| 6. Retour | `.\scripts\demo.ps1 reset` | 40 s | cluster remis en régime nominal |
+
+Pendant le tir, ouvrir `http://localhost:3000` (`admin` / `admin`), dashboard
+`perf-lab-red-ebpf`, fenêtre **Last 15 minutes** : le rafraîchissement est de 5 s.
+Les panneaux Rate, Duration p99, Erreurs, Décomposition A/B et Little se
+remplissent en direct. `demo.ps1 run` affiche aussi le résumé k6 dans le terminal.
+
+Preuve eBPF sans SDK (à garder pour les questions) :
+
+```powershell
+kubectl -n beyla port-forward ds/beyla 19090:9090
+# puis http://localhost:19090/metrics : chercher http_server_request_duration_seconds
+```
+
+Points à connaître pour être serein :
+
+- **Port-forward** : `kubectl` le lie au pod choisi au démarrage. Après un
+  redéploiement, le port reste ouvert mais les requêtes échouent. `run`/`ramp`
+  détectent la panne et relancent le forward ; sinon `.\scripts\demo.ps1 forward`.
+- **CPU de A** : le helper donne 1 cœur à `order-api` (au lieu de 500 m dans les
+  manifestes) pour que 50 RPS reste stable sur une machine chargée. Les chiffres
+  du rapport ont été obtenus sans throttling de A.
+- **Rétention Prometheus = 2 h** : si le cluster tourne depuis longtemps, les
+  courbes de la démo sont absentes. Rejouer `scenario nominal` puis `run` avant
+  de projeter.
+- **Histogramme eBPF plafonné à 10 s** : en saturation, lire le p99 dans le
+  résumé k6, pas dans Prometheus.
+- **Erreurs en saturation** : A coupe son appel vers B après 10 s
+  (`HTTP_TIMEOUT_S`) et renvoie des 502 ; k6 affiche alors 50 à 60 % d'échecs.
+  Ce n'est pas une panne : commenter le débit plafonné, le p99 et le throttling
+  de B — les 502 illustrent la propagation de la saturation.
+- **Générateur k6** : avec 10 à 17 s de latence, il plafonne vers 30-35 RPS ; c'est une
+  limite de la machine de test, à mentionner si on demande pourquoi la rampe
+  n'atteint pas 150 RPS.
+- Ne pas lancer `scenario cpu` avant d'avoir montré le nominal : le régime reste
+  appliqué jusqu'au `reset`.
+

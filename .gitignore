@@ -2,4 +2,5 @@ __pycache__/
 *.pyc
 .venv/
 tools/
+results/k6-demo*.json
 .DS_Store
